@@ -6,14 +6,14 @@ that are difficult to catch manually, especially for non-technical users.
 """
 
 from testing_is_essential.data_processor import (
+    create_customer,
     create_transaction,
-    create_user,
-    filter_active_users,
-    generate_user_report,
-    get_user_by_email,
-    merge_user_lists,
+    filter_active_customers,
+    generate_customer_report,
+    get_customer_by_email,
+    merge_customer_lists,
     process_transactions,
-    update_user_balances,
+    update_customer_balances,
 )
 
 
@@ -24,32 +24,32 @@ def main():
     print("=" * 70)
     print()
 
-    # Create sample users from two different data sources
-    print("1. Creating users from data source A...")
-    users_a = [
-        create_user(1, "Alice Johnson", "alice@example.com", 1000.0),
-        create_user(2, "Bob Smith", "bob@example.com", 500.0),
-        create_user(3, "Charlie Brown", "charlie@example.com", 750.0),
+    # Create sample customers from two different data sources
+    print("1. Creating customers from data source A...")
+    customers_a = [
+        create_customer(1, "Alice Johnson", "alice@example.com", 1000.0),
+        create_customer(2, "Bob Smith", "bob@example.com", 500.0),
+        create_customer(3, "Charlie Brown", "charlie@example.com", 750.0),
     ]
-    print(f"   ✓ Created {len(users_a)} users from source A")
+    print(f"   ✓ Created {len(customers_a)} customers from source A")
     print()
 
-    # Create sample users from another data source with overlapping IDs
-    print("2. Creating users from data source B (with overlapping IDs)...")
-    users_b = [
-        create_user(2, "Bob UPDATED", "bob_new@example.com", 600.0),  # Duplicate ID
-        create_user(4, "Diana Prince", "diana@example.com", 2000.0),
-        create_user(5, "Eve Wilson", "eve@example.com", 300.0),
+    # Create sample customers from another data source with overlapping IDs
+    print("2. Creating customers from data source B (with overlapping IDs)...")
+    customers_b = [
+        create_customer(2, "Bob UPDATED", "bob_new@example.com", 600.0),  # Duplicate ID
+        create_customer(4, "Diana Prince", "diana@example.com", 2000.0),
+        create_customer(5, "Eve Wilson", "eve@example.com", 300.0),
     ]
-    print(f"   ✓ Created {len(users_b)} users from source B")
+    print(f"   ✓ Created {len(customers_b)} customers from source B")
     print()
 
-    # Merge users - THIS IS WHERE TESTS MATTER
-    print("3. Merging user lists...")
+    # Merge customers - THIS IS WHERE TESTS MATTER
+    print("3. Merging customer lists...")
     print("   ⚠️  WITHOUT TESTS: Copilot might overwrite Bob Smith with Bob UPDATED!")
-    merged_users = merge_user_lists(users_a, users_b)
-    bob = next(u for u in merged_users if u["user_id"] == 2)
-    print(f"   ✓ Merged to {len(merged_users)} unique users")
+    merged_customers = merge_customer_lists(customers_a, customers_b)
+    bob = next(c for c in merged_customers if c["customer_id"] == 2)
+    print(f"   ✓ Merged to {len(merged_customers)} unique customers")
     print(f"   ✓ Bob retained original data: {bob['email']} (kept first occurrence)")
     print()
 
@@ -66,45 +66,49 @@ def main():
     print(f"   ✓ Created {len(transactions)} transactions")
     print("   ⚠️  CRITICAL: Tests verify pending transactions are EXCLUDED")
     transaction_totals = process_transactions(transactions)
-    print(f"   ✓ Processed: {len(transaction_totals)} users with transactions")
-    print(f"     - User 1: ${transaction_totals[1]:,.2f}")
-    print("     - User 2: excluded (pending only)")
-    print(f"     - User 3: ${transaction_totals[3]:,.2f}")
+    print(f"   ✓ Processed: {len(transaction_totals)} customers with transactions")
+    print(f"     - Customer 1: ${transaction_totals[1]:,.2f}")
+    print("     - Customer 2: excluded (pending only)")
+    print(f"     - Customer 3: ${transaction_totals[3]:,.2f}")
     print()
 
     # Update balances - VALIDATES DATA INTEGRITY
-    print("5. Updating user balances based on transactions...")
+    print("5. Updating customer balances based on transactions...")
     print("   ⚠️  CRITICAL: Tests verify we prevent overdrafts!")
-    updated_users = update_user_balances(merged_users, transaction_totals)
-    user_1 = next(u for u in updated_users if u["user_id"] == 1)
-    user_3 = next(u for u in updated_users if u["user_id"] == 3)
-    print(f"   ✓ User 1 new balance: ${user_1['account_balance']:,.2f}")
-    print(f"   ✓ User 3 new balance: ${user_3['account_balance']:,.2f}")
+    updated_customers = update_customer_balances(merged_customers, transaction_totals)
+    customer_1 = next(c for c in updated_customers if c["customer_id"] == 1)
+    customer_3 = next(c for c in updated_customers if c["customer_id"] == 3)
+    print(f"   ✓ Customer 1 new balance: ${customer_1['account_balance']:,.2f}")
+    print(f"   ✓ Customer 3 new balance: ${customer_3['account_balance']:,.2f}")
     print()
 
     # Generate report - TESTS CATCH CALCULATION ERRORS
-    print("6. Generating user report...")
+    print("6. Generating customer report...")
     print("   ⚠️  CRITICAL: Tests verify average is calculated correctly!")
-    report = generate_user_report(updated_users)
-    print(f"   ✓ Total users: {report['total_users']}")
+    report = generate_customer_report(updated_customers)
+    print(f"   ✓ Total customers: {report['total_customers']}")
     print(f"   ✓ Total balance: ${report['total_balance']:,.2f}")
     print(f"   ✓ Average balance: ${report['average_balance']:,.2f}")
-    print(f"   ✓ Highest: {report['highest_balance_user']['name']} (${report['highest_balance_user']['balance']:,.2f})")
-    print(f"   ✓ Lowest: {report['lowest_balance_user']['name']} (${report['lowest_balance_user']['balance']:,.2f})")
+    print(
+        f"   ✓ Highest: {report['highest_balance_customer']['name']} (${report['highest_balance_customer']['balance']:,.2f})"
+    )
+    print(
+        f"   ✓ Lowest: {report['lowest_balance_customer']['name']} (${report['lowest_balance_customer']['balance']:,.2f})"
+    )
     print()
 
-    # Filter active users
-    print("7. Filtering users with minimum balance of $500...")
-    active_users = filter_active_users(updated_users, min_balance=500.0)
-    print(f"   ✓ Found {len(active_users)} active users")
-    for user in active_users:
-        print(f"     - {user['name']}: ${user['account_balance']:,.2f}")
+    # Filter active customers
+    print("7. Filtering customers with minimum balance of $500...")
+    active_customers = filter_active_customers(updated_customers, min_balance=500.0)
+    print(f"   ✓ Found {len(active_customers)} active customers")
+    for customer in active_customers:
+        print(f"     - {customer['name']}: ${customer['account_balance']:,.2f}")
     print()
 
-    # Find user by email
-    print("8. Searching for users by email...")
+    # Find customer by email
+    print("8. Searching for customers by email...")
     print("   ⚠️  CRITICAL: Tests verify case-insensitive search!")
-    alice = get_user_by_email(updated_users, "ALICE@EXAMPLE.COM")
+    alice = get_customer_by_email(updated_customers, "ALICE@EXAMPLE.COM")
     if alice:
         print(f"   ✓ Found: {alice['name']} (tested with uppercase email)")
     print()

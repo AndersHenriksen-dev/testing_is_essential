@@ -11,11 +11,11 @@ from testing_is_essential.data_processor import (
     EXCHANGE_RATES,
     SUPPORTED_CURRENCIES,
     convert_currency,
+    convert_customer_currency,
+    convert_customers_currency,
     convert_transaction_currency,
-    convert_user_currency,
-    convert_users_currency,
+    create_customer,
     create_transaction,
-    create_user,
 )
 
 
@@ -39,13 +39,13 @@ class TestSupportedCurrencies:
 
     def test_create_user_with_valid_currency(self):
         """Test creating user with valid currency."""
-        user = create_user(1, "Alice", "alice@example.com", 1000.0, "EUR")
-        assert user["currency"] == "EUR"
+        customer = create_customer(1, "Alice", "alice@example.com", 1000.0, "EUR")
+        assert customer["currency"] == "EUR"
 
     def test_create_user_invalid_currency_raises_error(self):
         """Test that invalid currency raises ValueError."""
         with pytest.raises(ValueError, match="Unsupported currency"):
-            create_user(1, "Alice", "alice@example.com", 1000.0, "XYZ")
+            create_customer(1, "Alice", "alice@example.com", 1000.0, "XYZ")
 
     def test_create_transaction_with_valid_currency(self):
         """Test creating transaction with valid currency."""
@@ -145,26 +145,26 @@ class TestConvertUserCurrency:
 
     def test_convert_user_same_currency(self):
         """Test converting user to same currency returns copy."""
-        user = create_user(1, "Alice", "alice@example.com", 1000.0, "USD")
-        result = convert_user_currency(user, "USD")
+        customer = create_customer(1, "Alice", "alice@example.com", 1000.0, "USD")
+        result = convert_customer_currency(customer, "USD")
         assert result["currency"] == "USD"
         assert result["account_balance"] == 1000.0
-        assert result is not user  # Should be a copy
+        assert result is not customer  # Should be a copy
 
     def test_convert_user_usd_to_eur(self):
         """Test converting user balance from USD to EUR."""
-        user = create_user(1, "Alice", "alice@example.com", 1000.0, "USD")
-        result = convert_user_currency(user, "EUR")
+        customer = create_customer(1, "Alice", "alice@example.com", 1000.0, "USD")
+        result = convert_customer_currency(customer, "EUR")
         assert result["currency"] == "EUR"
         assert result["account_balance"] == 920.0
-        assert result["user_id"] == 1
+        assert result["customer_id"] == 1
         assert result["name"] == "Alice"
         assert result["email"] == "alice@example.com"
 
     def test_convert_user_eur_to_gbp(self):
         """Test converting user without USD."""
-        user = create_user(1, "Bob", "bob@example.com", 500.0, "EUR")
-        result = convert_user_currency(user, "GBP")
+        customer = create_customer(1, "Bob", "bob@example.com", 500.0, "EUR")
+        result = convert_customer_currency(customer, "GBP")
         assert result["currency"] == "GBP"
         # 500 EUR -> USD: 500/0.92 ≈ 543.48
         # 543.48 USD -> GBP: 543.48 * 0.79 ≈ 429.35
@@ -172,56 +172,56 @@ class TestConvertUserCurrency:
 
     def test_convert_user_invalid_currency_raises_error(self):
         """Test that converting to invalid currency raises ValueError."""
-        user = create_user(1, "Alice", "alice@example.com", 1000.0, "USD")
+        customer = create_customer(1, "Alice", "alice@example.com", 1000.0, "USD")
         with pytest.raises(ValueError, match="Unsupported currency"):
-            convert_user_currency(user, "XYZ")
+            convert_customer_currency(customer, "XYZ")
 
     def test_convert_user_preserves_original(self):
         """Test that original user is not modified.
 
         CRITICAL TEST: Without this, conversion could mutate original data.
         """
-        user = create_user(1, "Alice", "alice@example.com", 1000.0, "USD")
-        convert_user_currency(user, "EUR")
-        assert user["currency"] == "USD"
-        assert user["account_balance"] == 1000.0
+        customer = create_customer(1, "Alice", "alice@example.com", 1000.0, "USD")
+        convert_customer_currency(customer, "EUR")
+        assert customer["currency"] == "USD"
+        assert customer["account_balance"] == 1000.0
 
 
 class TestConvertUsersCurrency:
-    """Tests for converting multiple users' currency."""
+    """Tests for converting multiple customers' currency."""
 
-    def test_convert_all_users_to_usd(self, sample_users_multi_currency):
-        """Test converting all users to USD."""
-        result = convert_users_currency(sample_users_multi_currency, "USD")
-        assert len(result) == len(sample_users_multi_currency)
-        assert all(u["currency"] == "USD" for u in result)
+    def test_convert_all_customers_to_usd(self, sample_customers_multi_currency):
+        """Test converting all customers to USD."""
+        result = convert_customers_currency(sample_customers_multi_currency, "USD")
+        assert len(result) == len(sample_customers_multi_currency)
+        assert all(c["currency"] == "USD" for c in result)
 
-    def test_convert_all_users_to_eur(self, sample_users_multi_currency):
-        """Test converting all users to EUR."""
-        result = convert_users_currency(sample_users_multi_currency, "EUR")
-        assert all(u["currency"] == "EUR" for u in result)
+    def test_convert_all_customers_to_eur(self, sample_customers_multi_currency):
+        """Test converting all customers to EUR."""
+        result = convert_customers_currency(sample_customers_multi_currency, "EUR")
+        assert all(c["currency"] == "EUR" for c in result)
 
-    def test_all_users_converted_in_list(self, sample_users_multi_currency):
-        """Test that all users are in result list."""
-        result = convert_users_currency(sample_users_multi_currency, "USD")
-        user_ids = {u["user_id"] for u in result}
+    def test_all_customers_converted_in_list(self, sample_customers_multi_currency):
+        """Test that all customers are in result list."""
+        result = convert_customers_currency(sample_customers_multi_currency, "USD")
+        user_ids = {c["customer_id"] for c in result}
         assert user_ids == {1, 2, 3, 4}
 
     def test_convert_empty_user_list(self):
         """Test converting empty user list."""
-        result = convert_users_currency([], "USD")
+        result = convert_customers_currency([], "USD")
         assert len(result) == 0
 
-    def test_convert_users_invalid_currency_raises_error(self, sample_users_multi_currency):
+    def test_convert_customers_invalid_currency_raises_error(self, sample_customers_multi_currency):
         """Test that invalid currency raises ValueError."""
         with pytest.raises(ValueError, match="Unsupported currency"):
-            convert_users_currency(sample_users_multi_currency, "XYZ")
+            convert_customers_currency(sample_customers_multi_currency, "XYZ")
 
-    def test_convert_preserves_original_users(self, sample_users_multi_currency):
-        """Test that original users list is not modified."""
-        original_currencies = [u["currency"] for u in sample_users_multi_currency]
-        convert_users_currency(sample_users_multi_currency, "USD")
-        assert [u["currency"] for u in sample_users_multi_currency] == original_currencies
+    def test_convert_preserves_original_customers(self, sample_customers_multi_currency):
+        """Test that original customers list is not modified."""
+        original_currencies = [c["currency"] for c in sample_customers_multi_currency]
+        convert_customers_currency(sample_customers_multi_currency, "USD")
+        assert [c["currency"] for c in sample_customers_multi_currency] == original_currencies
 
 
 class TestConvertTransactionCurrency:
@@ -241,7 +241,7 @@ class TestConvertTransactionCurrency:
         result = convert_transaction_currency(transaction, "EUR")
         assert result["currency"] == "EUR"
         assert result["amount"] == 92.0
-        assert result["user_id"] == 1
+        assert result["customer_id"] == 1
 
     def test_convert_transaction_negative_amount(self):
         """Test converting transaction with negative amount."""
@@ -275,38 +275,38 @@ class TestConvertTransactionCurrency:
 class TestCurrencyWithExistingFunctions:
     """Integration tests showing currency works with existing functions."""
 
-    def test_users_with_currency_in_report(self, sample_users_multi_currency):
-        """Test that report works with multi-currency users."""
-        from testing_is_essential.data_processor import generate_user_report
+    def test_customers_with_currency_in_report(self, sample_customers_multi_currency):
+        """Test that report works with multi-currency customers."""
+        from testing_is_essential.data_processor import generate_customer_report
 
-        report = generate_user_report(sample_users_multi_currency)
-        assert report["total_users"] == 4
+        report = generate_customer_report(sample_customers_multi_currency)
+        assert report["total_customers"] == 4
         # Should include all currencies in balances (not converted)
 
-    def test_convert_then_generate_report(self, sample_users_multi_currency):
-        """Test converting users then generating report."""
-        from testing_is_essential.data_processor import generate_user_report
+    def test_convert_then_generate_report(self, sample_customers_multi_currency):
+        """Test converting customers then generating report."""
+        from testing_is_essential.data_processor import generate_customer_report
 
-        converted = convert_users_currency(sample_users_multi_currency, "USD")
-        report = generate_user_report(converted)
-        assert report["total_users"] == 4
-        assert all(u["currency"] == "USD" for u in converted)
+        converted = convert_customers_currency(sample_customers_multi_currency, "USD")
+        report = generate_customer_report(converted)
+        assert report["total_customers"] == 4
+        assert all(c["currency"] == "USD" for c in converted)
 
-    def test_filter_active_users_with_converted_currency(self, sample_users_multi_currency):
-        """Test filtering users after currency conversion."""
-        from testing_is_essential.data_processor import filter_active_users
+    def test_filter_active_customers_with_converted_currency(self, sample_customers_multi_currency):
+        """Test filtering customers after currency conversion."""
+        from testing_is_essential.data_processor import filter_active_customers
 
-        converted = convert_users_currency(sample_users_multi_currency, "USD")
+        converted = convert_customers_currency(sample_customers_multi_currency, "USD")
         # Alice: 1000, Bob: 460, Charlie: 592.1, Diana: 669.1
-        active = filter_active_users(converted, min_balance=500.0)
+        active = filter_active_customers(converted, min_balance=500.0)
         assert len(active) >= 2
 
-    def test_search_user_by_email_after_conversion(self, sample_users_multi_currency):
+    def test_search_user_by_email_after_conversion(self, sample_customers_multi_currency):
         """Test finding user by email after currency conversion."""
-        from testing_is_essential.data_processor import get_user_by_email
+        from testing_is_essential.data_processor import get_customer_by_email
 
-        converted = convert_users_currency(sample_users_multi_currency, "EUR")
-        alice = get_user_by_email(converted, "alice@example.com")
+        converted = convert_customers_currency(sample_customers_multi_currency, "EUR")
+        alice = get_customer_by_email(converted, "alice@example.com")
         assert alice is not None
         assert alice["currency"] == "EUR"
 
@@ -319,42 +319,42 @@ class TestRealWorldCurrencyScenarios:
 
         Scenario: Alice (USD) wants to send money to Bob (EUR)
         """
-        alice = create_user(1, "Alice", "alice@example.com", 1000.0, "USD")
+        alice = create_customer(1, "Alice", "alice@example.com", 1000.0, "USD")
         transfer_amount = 100.0
 
         # Convert transfer amount from USD to EUR
         transfer_eur = convert_currency(transfer_amount, "USD", "EUR")
 
         # Bob receives in EUR
-        bob = create_user(2, "Bob", "bob@example.com", 500.0, "EUR")
+        bob = create_customer(2, "Bob", "bob@example.com", 500.0, "EUR")
         bob_converted = bob.copy()
         bob_converted["account_balance"] += transfer_eur
 
         assert bob_converted["account_balance"] == 592.0  # 500 + 92
 
-    def test_consolidate_multi_currency_users_then_convert(self):
-        """Real-world: Consolidate users from different regions then convert.
+    def test_consolidate_multi_currency_customers_then_convert(self):
+        """Real-world: Consolidate customers from different regions then convert.
 
         Scenario: Global company consolidates accounts from different regions
         """
-        from testing_is_essential.data_processor import merge_user_lists
+        from testing_is_essential.data_processor import merge_customer_lists
 
-        us_users = [
-            create_user(1, "Alice", "alice@us.com", 1000.0, "USD"),
-            create_user(2, "Bob", "bob@us.com", 500.0, "USD"),
+        us_customers = [
+            create_customer(1, "Alice", "alice@us.com", 1000.0, "USD"),
+            create_customer(2, "Bob", "bob@us.com", 500.0, "USD"),
         ]
 
-        eu_users = [
-            create_user(3, "Charlie", "charlie@eu.com", 1000.0, "EUR"),
-            create_user(4, "Diana", "diana@eu.com", 500.0, "EUR"),
+        eu_customers = [
+            create_customer(3, "Charlie", "charlie@eu.com", 1000.0, "EUR"),
+            create_customer(4, "Diana", "diana@eu.com", 500.0, "EUR"),
         ]
 
-        merged = merge_user_lists(us_users, eu_users)
+        merged = merge_customer_lists(us_customers, eu_customers)
         assert len(merged) == 4
 
         # Convert all to USD for consolidated reporting
-        converted = convert_users_currency(merged, "USD")
-        assert all(u["currency"] == "USD" for u in converted)
+        converted = convert_customers_currency(merged, "USD")
+        assert all(c["currency"] == "USD" for c in converted)
 
     def test_currency_conversion_chain_no_loss(self):
         """Real-world: Test that currency conversions don't lose money.

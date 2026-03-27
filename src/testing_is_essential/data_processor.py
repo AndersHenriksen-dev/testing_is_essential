@@ -1,6 +1,6 @@
 """Data processor module demonstrating importance of tests with GitHub Copilot.
 
-This module processes user and transaction data, demonstrating how tests
+This module processes customer and transaction data, demonstrating how tests
 catch bugs that Copilot-generated code might introduce.
 """
 
@@ -21,22 +21,22 @@ EXCHANGE_RATES = {
 }
 
 # Type aliases for clarity
-User: TypeAlias = dict
+Customer: TypeAlias = dict
 Transaction: TypeAlias = dict
 
 
-def create_user(user_id: int, name: str, email: str, account_balance: float, currency: str = "USD") -> User:
-    """Create a user dictionary.
+def create_customer(customer_id: int, name: str, email: str, account_balance: float, currency: str = "USD") -> Customer:
+    """Create a customer dictionary.
 
     Args:
-        user_id: Unique user identifier
-        name: User's full name
-        email: User's email address
+        customer_id: Unique customer identifier
+        name: Customer's full name
+        email: Customer's email address
         account_balance: Current account balance
         currency: Currency code (USD, EUR, GBP, JPY, CAD, AUD)
 
     Returns:
-        Dictionary representing a user
+        Dictionary representing a customer
 
     Raises:
         ValueError: If currency is not supported
@@ -46,7 +46,7 @@ def create_user(user_id: int, name: str, email: str, account_balance: float, cur
         raise ValueError(f"Unsupported currency: {currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
 
     return {
-        "user_id": user_id,
+        "customer_id": customer_id,
         "name": name,
         "email": email,
         "account_balance": account_balance,
@@ -56,7 +56,7 @@ def create_user(user_id: int, name: str, email: str, account_balance: float, cur
 
 def create_transaction(
     transaction_id: int,
-    user_id: int,
+    customer_id: int,
     amount: float,
     description: str,
     is_pending: bool = False,
@@ -66,7 +66,7 @@ def create_transaction(
 
     Args:
         transaction_id: Unique transaction identifier
-        user_id: ID of user involved in transaction
+        customer_id: ID of customer involved in transaction
         amount: Transaction amount (positive or negative)
         description: Transaction description
         is_pending: Whether transaction is still pending
@@ -84,7 +84,7 @@ def create_transaction(
 
     return {
         "transaction_id": transaction_id,
-        "user_id": user_id,
+        "customer_id": customer_id,
         "amount": amount,
         "description": description,
         "is_pending": is_pending,
@@ -92,159 +92,183 @@ def create_transaction(
     }
 
 
-def merge_user_lists(users_list1: list[User], users_list2: list[User]) -> list[User]:
-    """Merge two user lists, removing duplicates (keeping first occurrence).
+def merge_customer_lists(customers_list1: list[Customer], customers_list2: list[Customer]) -> list[Customer]:
+    """Merge two customer lists, removing duplicates (keeping first occurrence).
 
     Args:
-        users_list1: First list of users
-        users_list2: Second list of users
+        customers_list1: First list of customers
+        customers_list2: Second list of customers
 
     Returns:
-        Merged list with no duplicate user_ids
+        Merged list with no duplicate customer_ids
 
     Raises:
-        ValueError: If user_id is negative
+        ValueError: If customer_id is negative
 
     """
-    merged_users = {user["user_id"]: user for user in users_list1}
+    merged_customers = {customer["customer_id"]: customer for customer in customers_list1}
 
-    for user in users_list2:
-        if user["user_id"] < 0:
-            raise ValueError(f"Invalid user_id: {user['user_id']}")
-        if user["user_id"] not in merged_users:
-            merged_users[user["user_id"]] = user
+    for customer in customers_list2:
+        if customer["customer_id"] < 0:
+            raise ValueError(f"Invalid customer_id: {customer['customer_id']}")
+        if customer["customer_id"] not in merged_customers:
+            merged_customers[customer["customer_id"]] = customer
 
-    return list(merged_users.values())
+    return list(merged_customers.values())
 
 
 def process_transactions(
     transactions: list[Transaction],
 ) -> dict[int, float]:
-    """Calculate net transaction amount per user (excluding pending).
+    """Calculate net transaction amount per customer (excluding pending).
 
     Args:
         transactions: List of transactions to process
 
     Returns:
-        Dictionary mapping user_id to net transaction amount
+        Dictionary mapping customer_id to net transaction amount
 
     Note:
         Pending transactions are excluded from calculations.
 
     """
-    user_totals: dict[int, float] = {}
+    customer_totals: dict[int, float] = {}
 
     for transaction in transactions:
         if not transaction["is_pending"]:
-            user_id = transaction["user_id"]
-            if user_id not in user_totals:
-                user_totals[user_id] = 0
-            user_totals[user_id] += transaction["amount"]
+            customer_id = transaction["customer_id"]
+            if customer_id not in customer_totals:
+                customer_totals[customer_id] = 0
+            customer_totals[customer_id] += transaction["amount"]
 
-    return user_totals
+    return customer_totals
 
 
-def update_user_balances(users: list[User], transaction_totals: dict[int, float]) -> list[User]:
-    """Update user account balances based on transactions.
+def get_transaction_volume(transactions: list[Transaction], customer_id: int) -> dict:
+    """Get total volume of transactions for a customer (excluding pending).
 
     Args:
-        users: List of users to update
-        transaction_totals: Dictionary of user_id to total transaction amount
+        transactions: List of transactions to analyze
+        customer_id: ID of customer to analyze
 
     Returns:
-        Updated list of users with new balances
+        Dictionary with 'count' (number of non-pending transactions) and 'total' (sum of amounts)
+
+    Note:
+        Pending transactions are excluded from the volume calculation.
+
+    """
+    volume = {"count": 0, "total": 0.0}
+
+    for transaction in transactions:
+        if transaction["customer_id"] == customer_id and not transaction["is_pending"]:
+            volume["count"] += 1
+            volume["total"] += transaction["amount"]
+
+    return volume
+
+
+def update_customer_balances(customers: list[Customer], transaction_totals: dict[int, float]) -> list[Customer]:
+    """Update customer account balances based on transactions.
+
+    Args:
+        customers: List of customers to update
+        transaction_totals: Dictionary of customer_id to total transaction amount
+
+    Returns:
+        Updated list of customers with new balances
 
     Raises:
         ValueError: If resulting balance would be negative
 
     """
-    updated_users = []
+    updated_customers = []
 
-    for user in users:
-        user_copy = user.copy()
-        if user_copy["user_id"] in transaction_totals:
-            new_balance = user_copy["account_balance"] + transaction_totals[user_copy["user_id"]]
+    for customer in customers:
+        customer_copy = customer.copy()
+        if customer_copy["customer_id"] in transaction_totals:
+            new_balance = customer_copy["account_balance"] + transaction_totals[customer_copy["customer_id"]]
             if new_balance < 0:
                 raise ValueError(
-                    f"User {user_copy['user_id']} insufficient funds. "
-                    f"Balance: {user_copy['account_balance']}, "
-                    f"Transactions: {transaction_totals[user_copy['user_id']]}"
+                    f"Customer {customer_copy['customer_id']} insufficient funds. "
+                    f"Balance: {customer_copy['account_balance']}, "
+                    f"Transactions: {transaction_totals[customer_copy['customer_id']]}"
                 )
-            user_copy["account_balance"] = new_balance
+            customer_copy["account_balance"] = new_balance
 
-        updated_users.append(user_copy)
+        updated_customers.append(customer_copy)
 
-    return updated_users
+    return updated_customers
 
 
-def generate_user_report(users: list[User]) -> dict:
-    """Generate a summary report of all users.
+def generate_customer_report(customers: list[Customer]) -> dict:
+    """Generate a summary report of all customers.
 
     Args:
-        users: List of users
+        customers: List of customers
 
     Returns:
         Dictionary containing report statistics
 
     """
-    if not users:
+    if not customers:
         return {
-            "total_users": 0,
+            "total_customers": 0,
             "total_balance": 0.0,
             "average_balance": 0.0,
-            "highest_balance_user": None,
-            "lowest_balance_user": None,
+            "highest_balance_customer": None,
+            "lowest_balance_customer": None,
         }
 
-    balances = [user["account_balance"] for user in users]
+    balances = [customer["account_balance"] for customer in customers]
     total_balance = sum(balances)
 
-    highest_user = max(users, key=lambda u: u["account_balance"])
-    lowest_user = min(users, key=lambda u: u["account_balance"])
+    highest_customer = max(customers, key=lambda c: c["account_balance"])
+    lowest_customer = min(customers, key=lambda c: c["account_balance"])
 
     return {
-        "total_users": len(users),
+        "total_customers": len(customers),
         "total_balance": total_balance,
-        "average_balance": total_balance / len(users),
-        "highest_balance_user": {
-            "name": highest_user["name"],
-            "balance": highest_user["account_balance"],
+        "average_balance": total_balance / len(customers),
+        "highest_balance_customer": {
+            "name": highest_customer["name"],
+            "balance": highest_customer["account_balance"],
         },
-        "lowest_balance_user": {
-            "name": lowest_user["name"],
-            "balance": lowest_user["account_balance"],
+        "lowest_balance_customer": {
+            "name": lowest_customer["name"],
+            "balance": lowest_customer["account_balance"],
         },
     }
 
 
-def filter_active_users(users: list[User], min_balance: float = 0.0) -> list[User]:
-    """Filter users with balance above minimum threshold.
+def filter_active_customers(customers: list[Customer], min_balance: float = 0.0) -> list[Customer]:
+    """Filter customers with balance above minimum threshold.
 
     Args:
-        users: List of users to filter
+        customers: List of customers to filter
         min_balance: Minimum balance threshold
 
     Returns:
-        List of users with balance >= min_balance
+        List of customers with balance >= min_balance
 
     """
-    return [user for user in users if user["account_balance"] >= min_balance]
+    return [customer for customer in customers if customer["account_balance"] >= min_balance]
 
 
-def get_user_by_email(users: list[User], email: str) -> User | None:
-    """Find a user by email address.
+def get_customer_by_email(customers: list[Customer], email: str) -> Customer | None:
+    """Find a customer by email address.
 
     Args:
-        users: List of users to search
+        customers: List of customers to search
         email: Email address to search for
 
     Returns:
-        User dictionary if found, None otherwise
+        Customer dictionary if found, None otherwise
 
     """
-    for user in users:
-        if user["email"].lower() == email.lower():
-            return user
+    for customer in customers:
+        if customer["email"].lower() == email.lower():
+            return customer
     return None
 
 
@@ -275,15 +299,15 @@ def convert_currency(amount: float, from_currency: str, to_currency: str) -> flo
     return round(converted_amount, 2)
 
 
-def convert_user_currency(user: User, to_currency: str) -> User:
-    """Convert user's balance to a different currency.
+def convert_customer_currency(customer: Customer, to_currency: str) -> Customer:
+    """Convert customer's balance to a different currency.
 
     Args:
-        user: User dictionary to convert
+        customer: Customer dictionary to convert
         to_currency: Target currency code
 
     Returns:
-        New user dictionary with converted balance and updated currency
+        New customer dictionary with converted balance and updated currency
 
     Raises:
         ValueError: If currency code is not supported
@@ -292,28 +316,28 @@ def convert_user_currency(user: User, to_currency: str) -> User:
     if to_currency not in SUPPORTED_CURRENCIES:
         raise ValueError(f"Unsupported currency: {to_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
 
-    from_currency = user.get("currency", "USD")
+    from_currency = customer.get("currency", "USD")
 
     if from_currency == to_currency:
-        return user.copy()
+        return customer.copy()
 
-    converted_balance = convert_currency(user["account_balance"], from_currency, to_currency)
+    converted_balance = convert_currency(customer["account_balance"], from_currency, to_currency)
 
-    user_copy = user.copy()
-    user_copy["account_balance"] = converted_balance
-    user_copy["currency"] = to_currency
-    return user_copy
+    customer_copy = customer.copy()
+    customer_copy["account_balance"] = converted_balance
+    customer_copy["currency"] = to_currency
+    return customer_copy
 
 
-def convert_users_currency(users: list[User], to_currency: str) -> list[User]:
-    """Convert all users' balances to a different currency.
+def convert_customers_currency(customers: list[Customer], to_currency: str) -> list[Customer]:
+    """Convert all customers' balances to a different currency.
 
     Args:
-        users: List of users to convert
+        customers: List of customers to convert
         to_currency: Target currency code
 
     Returns:
-        List of users with converted balances
+        List of customers with converted balances
 
     Raises:
         ValueError: If currency code is not supported
@@ -322,7 +346,7 @@ def convert_users_currency(users: list[User], to_currency: str) -> list[User]:
     if to_currency not in SUPPORTED_CURRENCIES:
         raise ValueError(f"Unsupported currency: {to_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
 
-    return [convert_user_currency(user, to_currency) for user in users]
+    return [convert_customer_currency(customer, to_currency) for customer in customers]
 
 
 def convert_transaction_currency(transaction: Transaction, to_currency: str) -> Transaction:
@@ -355,58 +379,58 @@ def convert_transaction_currency(transaction: Transaction, to_currency: str) -> 
     return transaction_copy
 
 
-def delete_user(users: list[User], user_id: int) -> list[User]:
-    """Delete a user from the user list by user_id.
+def delete_customer(customers: list[Customer], customer_id: int) -> list[Customer]:
+    """Delete a customer from the customer list by customer_id.
 
     Args:
-        users: List of users
-        user_id: ID of user to delete
+        customers: List of customers
+        customer_id: ID of customer to delete
 
     Returns:
-        New list of users with the specified user removed
+        New list of customers with the specified customer removed
 
     Raises:
-        ValueError: If user_id not found in the list
+        ValueError: If customer_id not found in the list
 
     """
-    user_exists = any(user["user_id"] == user_id for user in users)
-    if not user_exists:
-        raise ValueError(f"User with ID {user_id} not found")
+    customer_exists = any(customer["customer_id"] == customer_id for customer in customers)
+    if not customer_exists:
+        raise ValueError(f"Customer with ID {customer_id} not found")
 
-    return [user for user in users if user["user_id"] != user_id]
+    return [customer for customer in customers if customer["customer_id"] != customer_id]
 
 
-def rename_user(users: list[User], user_id: int, new_name: str) -> list[User]:
-    """Rename a user by updating their name field.
+def rename_customer(customers: list[Customer], customer_id: int, new_name: str) -> list[Customer]:
+    """Rename a customer by updating their name field.
 
     Args:
-        users: List of users
-        user_id: ID of user to rename
-        new_name: New name for the user
+        customers: List of customers
+        customer_id: ID of customer to rename
+        new_name: New name for the customer
 
     Returns:
-        New list of users with the specified user renamed
+        New list of customers with the specified customer renamed
 
     Raises:
-        ValueError: If user_id not found or new_name is empty
+        ValueError: If customer_id not found or new_name is empty
 
     """
     if not new_name or not new_name.strip():
         raise ValueError("New name cannot be empty")
 
-    updated_users = []
-    user_found = False
+    updated_customers = []
+    customer_found = False
 
-    for user in users:
-        if user["user_id"] == user_id:
-            user_copy = user.copy()
-            user_copy["name"] = new_name
-            updated_users.append(user_copy)
-            user_found = True
+    for customer in customers:
+        if customer["customer_id"] == customer_id:
+            customer_copy = customer.copy()
+            customer_copy["name"] = new_name
+            updated_customers.append(customer_copy)
+            customer_found = True
         else:
-            updated_users.append(user)
+            updated_customers.append(customer)
 
-    if not user_found:
-        raise ValueError(f"User with ID {user_id} not found")
+    if not customer_found:
+        raise ValueError(f"Customer with ID {customer_id} not found")
 
-    return updated_users
+    return updated_customers

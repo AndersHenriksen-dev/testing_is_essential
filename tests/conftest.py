@@ -2,26 +2,26 @@
 
 import pytest
 
-from testing_is_essential.data_processor import create_transaction, create_user
+from testing_is_essential.data_processor import create_customer, create_transaction
 
 
 @pytest.fixture
-def sample_users_group_a() -> list[dict]:
-    """First group of sample users (from database A)."""
+def sample_customers_group_a() -> list[dict]:
+    """First group of sample customers (from database A)."""
     return [
-        create_user(1, "Alice Johnson", "alice@example.com", 1000.0),
-        create_user(2, "Bob Smith", "bob@example.com", 500.0),
-        create_user(3, "Charlie Brown", "charlie@example.com", 750.0),
+        create_customer(1, "Alice Johnson", "alice@example.com", 1000.0),
+        create_customer(2, "Bob Smith", "bob@example.com", 500.0),
+        create_customer(3, "Charlie Brown", "charlie@example.com", 750.0),
     ]
 
 
 @pytest.fixture
-def sample_users_group_b() -> list[dict]:
-    """Second group of sample users (from database B) - some overlap with Group A."""
+def sample_customers_group_b() -> list[dict]:
+    """Second group of sample customers (from database B) - some overlap with Group B."""
     return [
-        create_user(2, "Bob UPDATED", "bob_new@example.com", 600.0),  # Duplicate ID
-        create_user(4, "Diana Prince", "diana@example.com", 2000.0),
-        create_user(5, "Eve Wilson", "eve@example.com", 300.0),
+        create_customer(2, "Bob UPDATED", "bob_new@example.com", 600.0),  # Duplicate ID
+        create_customer(4, "Diana Prince", "diana@example.com", 2000.0),
+        create_customer(5, "Eve Wilson", "eve@example.com", 300.0),
     ]
 
 
@@ -39,11 +39,11 @@ def sample_transactions() -> list[dict]:
 
 
 @pytest.fixture
-def merged_users(sample_users_group_a, sample_users_group_b) -> list[dict]:
-    """Users after merging group A and B."""
-    from testing_is_essential.data_processor import merge_user_lists
+def merged_customers(sample_customers_group_a, sample_customers_group_b) -> list[dict]:
+    """Customers after merging group A and B."""
+    from testing_is_essential.data_processor import merge_customer_lists
 
-    return merge_user_lists(sample_users_group_a, sample_users_group_b)
+    return merge_customer_lists(sample_customers_group_a, sample_customers_group_b)
 
 
 @pytest.fixture
@@ -55,13 +55,13 @@ def transaction_totals(sample_transactions) -> dict[int, float]:
 
 
 @pytest.fixture
-def sample_users_multi_currency() -> list[dict]:
-    """Sample users with different currencies."""
+def sample_customers_multi_currency() -> list[dict]:
+    """Sample customers with different currencies."""
     return [
-        create_user(1, "Alice USD", "alice@example.com", 1000.0, "USD"),
-        create_user(2, "Bob EUR", "bob@example.com", 500.0, "EUR"),
-        create_user(3, "Charlie GBP", "charlie@example.com", 750.0, "GBP"),
-        create_user(4, "Diana JPY", "diana@example.com", 100000.0, "JPY"),
+        create_customer(1, "Alice USD", "alice@example.com", 1000.0, "USD"),
+        create_customer(2, "Bob EUR", "bob@example.com", 500.0, "EUR"),
+        create_customer(3, "Charlie GBP", "charlie@example.com", 750.0, "GBP"),
+        create_customer(4, "Diana JPY", "diana@example.com", 100000.0, "JPY"),
     ]
 
 
@@ -75,3 +75,28 @@ def sample_transactions_multi_currency() -> list[dict]:
         create_transaction(104, 4, 10000.0, "Deposit JPY", currency="JPY"),
         create_transaction(105, 1, -25.0, "Fee USD", currency="USD"),
     ]
+
+
+# Backwards compatibility aliases for old fixture names
+@pytest.fixture
+def sample_users_group_a(sample_customers_group_a):
+    """Alias for sample_customers_group_a for backwards compatibility."""
+    return sample_customers_group_a
+
+
+@pytest.fixture
+def sample_users_group_b(sample_customers_group_b):
+    """Alias for sample_customers_group_b for backwards compatibility."""
+    return sample_customers_group_b
+
+
+@pytest.fixture
+def merged_users(merged_customers):
+    """Alias for merged_customers for backwards compatibility."""
+    return merged_customers
+
+
+@pytest.fixture
+def sample_users_multi_currency(sample_customers_multi_currency):
+    """Alias for sample_customers_multi_currency for backwards compatibility."""
+    return sample_customers_multi_currency
