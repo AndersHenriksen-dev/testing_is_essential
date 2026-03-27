@@ -1,0 +1,144 @@
+<mxfile host="65bd71144e">
+    <diagram id="testing-cycles" name="Testing is Essential">
+        <mxGraphModel dx="2563" dy="640" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" background="#ffffff" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="Testing Cycles: Why Both Matter" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=24;fontStyle=1;fontColor=#333" parent="1" vertex="1">
+                    <mxGeometry x="380" y="20" width="400" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="left-title" value="Regression Testing Cycle" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;fontStyle=1;fontColor=#2E7D32" parent="1" vertex="1">
+                    <mxGeometry x="50" y="80" width="250" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="l1" value="Make Test Input" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20" parent="1" vertex="1">
+                    <mxGeometry x="120" y="120" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="l2" value="Run old code (Once)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20" parent="1" vertex="1">
+                    <mxGeometry x="250" y="240" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="l3" value="Run New Code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20" parent="1" vertex="1">
+                    <mxGeometry x="120" y="360" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="l4" value="Compare &amp; Verify" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#C8E6C9;strokeColor=#2E7D32;strokeWidth=2;fontSize=12;fontColor=#1B5E20" parent="1" vertex="1">
+                    <mxGeometry x="-10" y="240" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="l-arrow1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2E7D32;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="l1" target="l2" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="310" y="160"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l-arrow2" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2E7D32;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="l2" target="l3" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="305" y="390"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l-arrow3" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2E7D32;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="l3" target="l4" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="40" y="395"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="l-arrow4" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#2E7D32;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="l4" target="l1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="40" y="155"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="right-title" value="Unit &amp; E2E Testing Cycle" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;fontStyle=1;fontColor=#0D47A1" parent="1" vertex="1">
+                    <mxGeometry x="880" y="80" width="250" height="25" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1" value="Write Test" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=2;fontSize=12;fontColor=#0D47A1" parent="1" vertex="1">
+                    <mxGeometry x="950" y="120" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2" value="Run Test (Fail)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=2;fontSize=12;fontColor=#0D47A1" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="240" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r3" value="Write Code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=2;fontSize=12;fontColor=#0D47A1" parent="1" vertex="1">
+                    <mxGeometry x="950" y="360" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r4" value="Run Test (Pass)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#BBDEFB;strokeColor=#1565C0;strokeWidth=2;fontSize=12;fontColor=#0D47A1" parent="1" vertex="1">
+                    <mxGeometry x="810" y="240" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="r-arrow1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565C0;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="r1" target="r2" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1130" y="150"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r-arrow2" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565C0;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="r2" target="r3" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1140" y="390"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r-arrow3" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565C0;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="r3" target="r4" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="860" y="400"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r-arrow4" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1565C0;strokeWidth=2;endArrow=classic;endSize=8;curved=1" parent="1" source="r4" target="r1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="860" y="150"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="exp1-title" value="Why Regression Testing?" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#2E7D32" parent="1" vertex="1">
+                    <mxGeometry x="50" y="460" width="250" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="exp1" value="✓ Ensures updates don&#39;t break existing functionality&#xa;✓ Automates backward compatibility checks&#xa;✓ Reduces production bugs&#xa;✓ Enables confident refactoring" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=#CCC;fillColor=#F5F5F5;strokeWidth=1;fontSize=10;fontColor=#333;whiteSpace=wrap" parent="1" vertex="1">
+                    <mxGeometry x="50" y="485" width="280" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="exp2-title" value="Why Unit &amp; E2E Tests?" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=12;fontStyle=1;fontColor=#0D47A1" parent="1" vertex="1">
+                    <mxGeometry x="880" y="460" width="250" height="20" as="geometry"/>
+                </mxCell>
+                <mxCell id="exp2" value="✓ Catches bugs early (before production)&#xa;✓ Documents expected behavior&#xa;✓ Enables safe refactoring&#xa;✓ Improves code quality &amp; confidence" style="text;html=1;align=left;verticalAlign=top;resizable=0;points=[];autosize=1;strokeColor=#CCC;fillColor=#F5F5F5;strokeWidth=1;fontSize=10;fontColor=#333;whiteSpace=wrap" parent="1" vertex="1">
+                    <mxGeometry x="880" y="485" width="280" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="summary" value="Together: Unit/E2E tests create confidence in NEW features | Regression tests ensure EXISTING features still work | Both cycles work continuously for quality" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=#999;fillColor=#FFF9C4;strokeWidth=2;fontSize=11;fontColor=#333;whiteSpace=wrap" parent="1" vertex="1">
+                    <mxGeometry x="150" y="620" width="800" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="3" value="Use input from one day" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="525" y="120" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="4" value="Run old code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="525" y="230" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="5" value="Run New Code" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="525" y="340" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="Compare &amp; Verify" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+                    <mxGeometry x="525" y="450" width="110" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="7" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2;endArrow=classic;endSize=8;curved=1;fillColor=#f8cecc;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="3" target="4">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="8" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2;endArrow=classic;endSize=8;curved=1;fillColor=#f8cecc;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="4" target="5">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="9" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#b85450;strokeWidth=2;endArrow=classic;endSize=8;curved=1;fillColor=#f8cecc;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="5" target="6">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="11" value="Point-in-time Validation (What we are currently doing)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;fontSize=14;fontStyle=1;fontColor=light-dark(#b95653, #64a868);" vertex="1" parent="1">
+                    <mxGeometry x="410" y="78" width="350" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
