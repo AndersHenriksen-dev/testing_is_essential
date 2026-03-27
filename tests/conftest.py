@@ -52,3 +52,26 @@ def transaction_totals(sample_transactions) -> dict[int, float]:
     from testing_is_essential.data_processor import process_transactions
 
     return process_transactions(sample_transactions)
+
+
+@pytest.fixture
+def sample_users_multi_currency() -> list[dict]:
+    """Sample users with different currencies."""
+    return [
+        create_user(1, "Alice USD", "alice@example.com", 1000.0, "USD"),
+        create_user(2, "Bob EUR", "bob@example.com", 500.0, "EUR"),
+        create_user(3, "Charlie GBP", "charlie@example.com", 750.0, "GBP"),
+        create_user(4, "Diana JPY", "diana@example.com", 100000.0, "JPY"),
+    ]
+
+
+@pytest.fixture
+def sample_transactions_multi_currency() -> list[dict]:
+    """Sample transactions with different currencies."""
+    return [
+        create_transaction(101, 1, 100.0, "Deposit USD", currency="USD"),
+        create_transaction(102, 2, 50.0, "Deposit EUR", currency="EUR"),
+        create_transaction(103, 3, 75.0, "Deposit GBP", currency="GBP"),
+        create_transaction(104, 4, 10000.0, "Deposit JPY", currency="JPY"),
+        create_transaction(105, 1, -25.0, "Fee USD", currency="USD"),
+    ]

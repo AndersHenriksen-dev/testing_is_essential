@@ -6,12 +6,26 @@ catch bugs that Copilot-generated code might introduce.
 
 from typing import TypeAlias
 
+# Supported currencies
+SUPPORTED_CURRENCIES = {"USD", "EUR", "GBP", "JPY", "CAD", "AUD"}
+
+# Currency conversion rates (relative to USD)
+# In real applications, these would come from a live API
+EXCHANGE_RATES = {
+    "USD": 1.0,
+    "EUR": 0.92,
+    "GBP": 0.79,
+    "JPY": 149.50,
+    "CAD": 1.36,
+    "AUD": 1.54,
+}
+
 # Type aliases for clarity
 User: TypeAlias = dict
 Transaction: TypeAlias = dict
 
 
-def create_user(user_id: int, name: str, email: str, account_balance: float) -> User:
+def create_user(user_id: int, name: str, email: str, account_balance: float, currency: str = "USD") -> User:
     """Create a user dictionary.
 
     Args:
@@ -19,16 +33,24 @@ def create_user(user_id: int, name: str, email: str, account_balance: float) -> 
         name: User's full name
         email: User's email address
         account_balance: Current account balance
+        currency: Currency code (USD, EUR, GBP, JPY, CAD, AUD)
 
     Returns:
         Dictionary representing a user
 
+    Raises:
+        ValueError: If currency is not supported
+
     """
+    if currency not in SUPPORTED_CURRENCIES:
+        raise ValueError(f"Unsupported currency: {currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+
     return {
         "user_id": user_id,
         "name": name,
         "email": email,
         "account_balance": account_balance,
+        "currency": currency,
     }
 
 
@@ -38,6 +60,7 @@ def create_transaction(
     amount: float,
     description: str,
     is_pending: bool = False,
+    currency: str = "USD",
 ) -> Transaction:
     """Create a transaction dictionary.
 
@@ -47,17 +70,25 @@ def create_transaction(
         amount: Transaction amount (positive or negative)
         description: Transaction description
         is_pending: Whether transaction is still pending
+        currency: Currency code (USD, EUR, GBP, JPY, CAD, AUD)
 
     Returns:
         Dictionary representing a transaction
 
+    Raises:
+        ValueError: If currency is not supported
+
     """
+    if currency not in SUPPORTED_CURRENCIES:
+        raise ValueError(f"Unsupported currency: {currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+
     return {
         "transaction_id": transaction_id,
         "user_id": user_id,
         "amount": amount,
         "description": description,
         "is_pending": is_pending,
+        "currency": currency,
     }
 
 
@@ -215,3 +246,110 @@ def get_user_by_email(users: list[User], email: str) -> User | None:
         if user["email"].lower() == email.lower():
             return user
     return None
+
+
+def convert_currency(amount: float, from_currency: str, to_currency: str) -> float:
+    """Convert amount from one currency to another.
+
+    Args:
+        amount: Amount to convert
+        from_currency: Source currency code
+        to_currency: Target currency code
+
+    Returns:
+        Converted amount rounded to 2 decimal places
+
+    Raises:
+        ValueError: If currency code is not supported
+
+    """
+    if from_currency not in EXCHANGE_RATES:
+        raise ValueError(f"Unsupported currency: {from_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+    if to_currency not in EXCHANGE_RATES:
+        raise ValueError(f"Unsupported currency: {to_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+
+    # Convert to USD first, then to target currency
+    amount_in_usd = amount / EXCHANGE_RATES[from_currency]
+    converted_amount = amount_in_usd * EXCHANGE_RATES[to_currency]
+
+    return round(converted_amount, 2)
+
+
+def convert_user_currency(user: User, to_currency: str) -> User:
+    """Convert user's balance to a different currency.
+
+    Args:
+        user: User dictionary to convert
+        to_currency: Target currency code
+
+    Returns:
+        New user dictionary with converted balance and updated currency
+
+    Raises:
+        ValueError: If currency code is not supported
+
+    """
+    if to_currency not in SUPPORTED_CURRENCIES:
+        raise ValueError(f"Unsupported currency: {to_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+
+    from_currency = user.get("currency", "USD")
+
+    if from_currency == to_currency:
+        return user.copy()
+
+    converted_balance = convert_currency(user["account_balance"], from_currency, to_currency)
+
+    user_copy = user.copy()
+    user_copy["account_balance"] = converted_balance
+    user_copy["currency"] = to_currency
+    return user_copy
+
+
+def convert_users_currency(users: list[User], to_currency: str) -> list[User]:
+    """Convert all users' balances to a different currency.
+
+    Args:
+        users: List of users to convert
+        to_currency: Target currency code
+
+    Returns:
+        List of users with converted balances
+
+    Raises:
+        ValueError: If currency code is not supported
+
+    """
+    if to_currency not in SUPPORTED_CURRENCIES:
+        raise ValueError(f"Unsupported currency: {to_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+
+    return [convert_user_currency(user, to_currency) for user in users]
+
+
+def convert_transaction_currency(transaction: Transaction, to_currency: str) -> Transaction:
+    """Convert transaction amount to a different currency.
+
+    Args:
+        transaction: Transaction dictionary to convert
+        to_currency: Target currency code
+
+    Returns:
+        New transaction dictionary with converted amount and updated currency
+
+    Raises:
+        ValueError: If currency code is not supported
+
+    """
+    if to_currency not in SUPPORTED_CURRENCIES:
+        raise ValueError(f"Unsupported currency: {to_currency}. Supported: {', '.join(sorted(SUPPORTED_CURRENCIES))}")
+
+    from_currency = transaction.get("currency", "USD")
+
+    if from_currency == to_currency:
+        return transaction.copy()
+
+    converted_amount = convert_currency(transaction["amount"], from_currency, to_currency)
+
+    transaction_copy = transaction.copy()
+    transaction_copy["amount"] = converted_amount
+    transaction_copy["currency"] = to_currency
+    return transaction_copy
