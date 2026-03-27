@@ -9,11 +9,13 @@ import pytest
 from testing_is_essential.data_processor import (
     create_transaction,
     create_user,
+    delete_user,
     filter_active_users,
     generate_user_report,
     get_user_by_email,
     merge_user_lists,
     process_transactions,
+    rename_user,
     update_user_balances,
 )
 
@@ -247,3 +249,153 @@ class TestGetUserByEmail:
         """Test searching empty user list."""
         result = get_user_by_email([], "test@example.com")
         assert result is None
+
+
+class TestDeleteUser:
+    """Tests for delete_user function."""
+
+    def test_delete_user_basic(self, sample_users_group_a):
+        """Test basic user deletion."""
+        result = delete_user(sample_users_group_a, 2)
+        assert len(result) == len(sample_users_group_a) - 1
+        assert not any(u["user_id"] == 2 for u in result), "User 2 should not be in result"
+
+    def test_delete_user_preserves_other_users(self, sample_users_group_a):
+        """Test that deletion preserves other users.
+
+        Without this test, Copilot might accidentally delete multiple users or modify data.
+        """
+        result = delete_user(sample_users_group_a, 1)
+        assert any(u["user_id"] == 2 for u in result), "User 2 should still exist"
+        assert any(u["user_id"] == 3 for u in result), "User 3 should still exist"
+        user_2 = next(u for u in result if u["user_id"] == 2)
+        assert user_2["name"] == "Bob Smith", "User 2 data should be unchanged"
+
+    def test_delete_user_not_found_raises_error(self, sample_users_group_a):
+        """Test that deleting non-existent user raises ValueError."""
+        with pytest.raises(ValueError, match="User with ID 999 not found"):
+            delete_user(sample_users_group_a, 999)
+
+    def test_delete_user_from_empty_list(self):
+        """Test that deleting from empty list raises error."""
+        with pytest.raises(ValueError, match="User with ID"):
+            delete_user([], 1)
+
+    def test_delete_all_users_sequentially(self):
+        """Test deleting all users one by one."""
+        users = [
+            create_user(1, "Alice", "alice@example.com", 1000.0),
+            create_user(2, "Bob", "bob@example.com", 500.0),
+            create_user(3, "Charlie", "charlie@example.com", 750.0),
+        ]
+        result = delete_user(users, 1)
+        assert len(result) == 2
+        result = delete_user(result, 2)
+        assert len(result) == 1
+        result = delete_user(result, 3)
+        assert len(result) == 0
+
+    def test_delete_returns_new_list(self, sample_users_group_a):
+        """Test that delete returns a new list (doesn't modify original)."""
+        original_len = len(sample_users_group_a)
+        result = delete_user(sample_users_group_a, 1)
+        assert len(sample_users_group_a) == original_len, "Original list should not be modified"
+        assert len(result) == original_len - 1, "Result should have one fewer user"
+
+    def test_delete_user_first_in_list(self, sample_users_group_a):
+        """Test deleting the first user in the list."""
+        result = delete_user(sample_users_group_a, 1)
+        assert all(u["user_id"] != 1 for u in result)
+        assert len(result) == 2
+
+    def test_delete_user_last_in_list(self, sample_users_group_a):
+        """Test deleting the last user in the list."""
+        result = delete_user(sample_users_group_a, 3)
+        assert all(u["user_id"] != 3 for u in result)
+        assert len(result) == 2
+
+
+class TestRenameUser:
+    """Tests for rename_user function."""
+
+    def test_rename_user_basic(self, sample_users_group_a):
+        """Test basic user rename."""
+        result = rename_user(sample_users_group_a, 1, "Alice Wonder")
+        renamed_user = next(u for u in result if u["user_id"] == 1)
+        assert renamed_user["name"] == "Alice Wonder"
+
+    def test_rename_user_preserves_other_fields(self, sample_users_group_a):
+        """Test that rename preserves all other user fields.
+
+        Without this test, Copilot might accidentally clear other fields.
+        """
+        result = rename_user(sample_users_group_a, 1, "Alice Wonder")
+        renamed_user = next(u for u in result if u["user_id"] == 1)
+        assert renamed_user["email"] == "alice@example.com"
+        assert renamed_user["account_balance"] == 1000.0
+        assert renamed_user["currency"] == "USD"
+
+    def test_rename_user_preserves_other_users(self, sample_users_group_a):
+        """Test that rename doesn't affect other users."""
+        result = rename_user(sample_users_group_a, 1, "Alice Wonder")
+        bob = next(u for u in result if u["user_id"] == 2)
+        charlie = next(u for u in result if u["user_id"] == 3)
+        assert bob["name"] == "Bob Smith", "User 2 should be unchanged"
+        assert charlie["name"] == "Charlie Brown", "User 3 should be unchanged"
+
+    def test_rename_user_not_found_raises_error(self, sample_users_group_a):
+        """Test that renaming non-existent user raises ValueError."""
+        with pytest.raises(ValueError, match="User with ID 999 not found"):
+            rename_user(sample_users_group_a, 999, "New Name")
+
+    def test_rename_user_empty_name_raises_error(self, sample_users_group_a):
+        """Test that empty new name raises ValueError."""
+        with pytest.raises(ValueError, match="New name cannot be empty"):
+            rename_user(sample_users_group_a, 1, "")
+
+    def test_rename_user_whitespace_only_raises_error(self, sample_users_group_a):
+        """Test that whitespace-only name raises ValueError.
+
+        Without this test, Copilot might accept whitespace-only names.
+        """
+        with pytest.raises(ValueError, match="New name cannot be empty"):
+            rename_user(sample_users_group_a, 1, "   ")
+
+    def test_rename_user_from_empty_list(self):
+        """Test renaming in empty list raises error."""
+        with pytest.raises(ValueError, match="User with ID"):
+            rename_user([], 1, "New Name")
+
+    def test_rename_user_returns_new_list(self, sample_users_group_a):
+        """Test that rename returns a new list (doesn't modify original)."""
+        original_name = sample_users_group_a[0]["name"]
+        result = rename_user(sample_users_group_a, 1, "New Name")
+        assert sample_users_group_a[0]["name"] == original_name, "Original list should not be modified"
+
+    def test_rename_user_multiple_times(self, sample_users_group_a):
+        """Test renaming the same user multiple times."""
+        result = rename_user(sample_users_group_a, 1, "First Rename")
+        result = rename_user(result, 1, "Second Rename")
+        renamed_user = next(u for u in result if u["user_id"] == 1)
+        assert renamed_user["name"] == "Second Rename"
+
+    def test_rename_user_special_characters(self, sample_users_group_a):
+        """Test renaming user with special characters."""
+        result = rename_user(sample_users_group_a, 1, "Alice O'Connor-Smith")
+        renamed_user = next(u for u in result if u["user_id"] == 1)
+        assert renamed_user["name"] == "Alice O'Connor-Smith"
+
+    def test_rename_user_all_users_sequentially(self):
+        """Test renaming all users one by one."""
+        users = [
+            create_user(1, "Alice", "alice@example.com", 1000.0),
+            create_user(2, "Bob", "bob@example.com", 500.0),
+            create_user(3, "Charlie", "charlie@example.com", 750.0),
+        ]
+        result = rename_user(users, 1, "Al")
+        result = rename_user(result, 2, "Robert")
+        result = rename_user(result, 3, "Charles")
+
+        assert result[0]["name"] == "Al"
+        assert result[1]["name"] == "Robert"
+        assert result[2]["name"] == "Charles"

@@ -353,3 +353,60 @@ def convert_transaction_currency(transaction: Transaction, to_currency: str) -> 
     transaction_copy["amount"] = converted_amount
     transaction_copy["currency"] = to_currency
     return transaction_copy
+
+
+def delete_user(users: list[User], user_id: int) -> list[User]:
+    """Delete a user from the user list by user_id.
+
+    Args:
+        users: List of users
+        user_id: ID of user to delete
+
+    Returns:
+        New list of users with the specified user removed
+
+    Raises:
+        ValueError: If user_id not found in the list
+
+    """
+    user_exists = any(user["user_id"] == user_id for user in users)
+    if not user_exists:
+        raise ValueError(f"User with ID {user_id} not found")
+
+    return [user for user in users if user["user_id"] != user_id]
+
+
+def rename_user(users: list[User], user_id: int, new_name: str) -> list[User]:
+    """Rename a user by updating their name field.
+
+    Args:
+        users: List of users
+        user_id: ID of user to rename
+        new_name: New name for the user
+
+    Returns:
+        New list of users with the specified user renamed
+
+    Raises:
+        ValueError: If user_id not found or new_name is empty
+
+    """
+    if not new_name or not new_name.strip():
+        raise ValueError("New name cannot be empty")
+
+    updated_users = []
+    user_found = False
+
+    for user in users:
+        if user["user_id"] == user_id:
+            user_copy = user.copy()
+            user_copy["name"] = new_name
+            updated_users.append(user_copy)
+            user_found = True
+        else:
+            updated_users.append(user)
+
+    if not user_found:
+        raise ValueError(f"User with ID {user_id} not found")
+
+    return updated_users
